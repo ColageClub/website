@@ -169,7 +169,7 @@ export default function HomePage() {
                     <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: i === 2 ? "#00E676" : "#FFCB05" }} />
                   </div>
                 ))}
-                <span className="text-xs text-[#666] ml-1">students appearing nearby...</span>
+                <span className="text-xs text-[#888] ml-1">students appearing nearby...</span>
               </div>
             </div>
 
@@ -366,13 +366,11 @@ export default function HomePage() {
       <section id="business" className="py-28 px-6 relative">
         <div className="max-w-5xl mx-auto relative z-10" ref={businessRef}>
           <div className="scroll-reveal">
-            <div className="relative rounded-3xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,206,201,0.05))" }}>
+            <div className="relative rounded-3xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(108,92,231,0.15), rgba(0,206,201,0.08))" }}>
               {/* Gradient border effect */}
-              <div className="absolute inset-0 rounded-3xl border border-transparent" style={{
-                background: "linear-gradient(#0A0A0A, #0A0A0A) padding-box, linear-gradient(135deg, #6C5CE7, #00CEC9) border-box",
-                borderWidth: "1px",
-                borderStyle: "solid",
-                borderColor: "transparent",
+              <div className="absolute inset-0 rounded-3xl" style={{
+                background: "linear-gradient(#1A1A1A, #1A1A1A) padding-box, linear-gradient(135deg, #6C5CE7, #00CEC9) border-box",
+                border: "2px solid transparent",
                 borderRadius: "1.5rem",
               }} />
 
@@ -412,7 +410,7 @@ export default function HomePage() {
 
                   <div className="flex-1 text-center">
                     <div className="text-8xl mb-4">📣</div>
-                    <p className="text-sm text-[#666]">Your ad appears directly in the student map — right where they&apos;re looking.</p>
+                    <p className="text-sm text-[#888]">Your ad appears directly in the student map — right where they&apos;re looking.</p>
                   </div>
                 </div>
               </div>
@@ -423,7 +421,7 @@ export default function HomePage() {
 
       {/* ═══ DOWNLOAD CTA ═══ */}
       <section id="download" className="py-28 px-6 relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-[#6C5CE7]/10 to-transparent rounded-full blur-[120px]" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#6C5CE7]/20 via-[#A29BFE]/10 to-transparent rounded-full blur-[120px]" />
 
         <div className="max-w-3xl mx-auto relative z-10 text-center" ref={downloadRef}>
           <div className="scroll-reveal">
@@ -457,7 +455,7 @@ export default function HomePage() {
               </a>
             </div>
 
-            <p className="text-sm text-[#666]">Coming to more campuses soon</p>
+            <p className="text-sm text-[#888]">Coming to more campuses soon</p>
           </div>
         </div>
       </section>
@@ -474,16 +472,16 @@ export default function HomePage() {
                 </div>
                 <span className="text-lg font-extrabold text-white">colage</span>
               </div>
-              <p className="text-sm text-[#666]">Be You.</p>
+              <p className="text-sm text-[#888]">Be You.</p>
             </div>
 
             {/* Product */}
             <div>
               <h4 className="text-sm font-semibold text-white mb-4">Product</h4>
               <div className="space-y-2">
-                <a href="#features" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Features</a>
-                <a href="#schools" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Schools</a>
-                <a href="#download" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Download</a>
+                <a href="#features" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Features</a>
+                <a href="#schools" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Schools</a>
+                <a href="#download" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Download</a>
               </div>
             </div>
 
@@ -491,8 +489,8 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold text-white mb-4">Business</h4>
               <div className="space-y-2">
-                <Link href="/ads" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Ad Manager</Link>
-                <a href="#business" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Pricing</a>
+                <Link href="/ads" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Ad Manager</Link>
+                <a href="#business" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Pricing</a>
               </div>
             </div>
 
@@ -500,8 +498,8 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold text-white mb-4">Legal</h4>
               <div className="space-y-2">
-                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Privacy</a>
-                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Terms</a>
+                <a href="#" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Privacy</a>
+                <a href="#" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Terms</a>
               </div>
             </div>
 
@@ -509,15 +507,15 @@ export default function HomePage() {
             <div>
               <h4 className="text-sm font-semibold text-white mb-4">Company</h4>
               <div className="space-y-2">
-                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">About</a>
-                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Contact</a>
+                <a href="#" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">About</a>
+                <a href="#" className="block text-sm text-[#888] hover:text-[#A29BFE] transition">Contact</a>
               </div>
             </div>
           </div>
 
           {/* Bottom */}
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
-            <span className="text-sm text-[#666]">&copy; 2026 Colage Club</span>
+            <span className="text-sm text-[#888]">&copy; 2026 Colage Club</span>
             <span className="text-xs text-[#444]">Made with 💜 for college students</span>
           </div>
         </div>

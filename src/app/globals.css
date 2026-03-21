@@ -122,6 +122,14 @@ html { scroll-behavior: smooth; }
   transform: translateY(0);
 }
 
+/* Fallback: make visible if JS hasn't loaded yet */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ─── Glow button ─── */
 .glow-button {
   box-shadow: 0 0 30px rgba(108,92,231,0.3);

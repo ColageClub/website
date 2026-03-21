@@ -22,6 +22,10 @@ export const Tables = {
   ADS: "colage-ads-dev",
   IMPRESSIONS: "colage-impressions-dev",
   DAILY_SPEND: "colage-daily-spend-dev",
+  USERS: "colage-users-dev",
+  UNIVERSITIES: "colage-universities-dev",
+  LOCATIONS: "colage-locations-dev",
+  CONNECTIONS: "colage-connections-dev",
 } as const;
 
 /*

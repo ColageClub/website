@@ -88,7 +88,7 @@ export default function HomePage() {
   const floatingRef = useScrollReveal();
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-hidden">
+    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
       {/* ═══ NAV ═══ */}
       <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${navScrolled ? "bg-[#0A0A0A]/80 backdrop-blur-xl border-b border-white/5" : "bg-transparent"}`}>
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">

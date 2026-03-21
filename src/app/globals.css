@@ -122,8 +122,14 @@ html { scroll-behavior: smooth; }
   transform: translateY(0);
 }
 
-/* Fallback: make visible if JS hasn't loaded yet */
-@media (prefers-reduced-motion: reduce) {
+/* Ensure sections become visible even if IntersectionObserver fails */
+.scroll-reveal.visible,
+.scroll-reveal:not(.scroll-reveal) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@supports (animation-timeline: view()) {
   .scroll-reveal {
     opacity: 1;
     transform: none;

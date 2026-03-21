@@ -16,22 +16,33 @@ function useScrollReveal() {
     const el = ref.current;
     if (!el) return;
 
+    const makeVisible = () => {
+      el.classList.add("visible");
+      const children = el.querySelectorAll(".scroll-reveal-child");
+      children.forEach((child, i) => {
+        (child as HTMLElement).style.transitionDelay = `${i * 100}ms`;
+        child.classList.add("visible");
+      });
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          el.classList.add("visible");
-          // Stagger children
-          const children = el.querySelectorAll(".scroll-reveal-child");
-          children.forEach((child, i) => {
-            (child as HTMLElement).style.transitionDelay = `${i * 100}ms`;
-            child.classList.add("visible");
-          });
+          makeVisible();
+          observer.disconnect();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.05, rootMargin: "50px" }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // Fallback: make visible after 2s no matter what
+    const timeout = setTimeout(makeVisible, 2000);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+    };
   }, []);
 
   return ref;

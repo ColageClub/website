@@ -25,5 +25,9 @@ export async function GET(req: Request) {
     maxAge: 60 * 60 * 24 * 30,
   });
 
-  return NextResponse.redirect(new URL("/admin", req.url));
+  // Get the actual host from headers (works behind CloudFront/Amplify)
+  const host = req.headers.get("host") || req.headers.get("x-forwarded-host");
+  const proto = req.headers.get("x-forwarded-proto") || "https";
+  const origin = host ? `${proto}://${host}` : new URL(req.url).origin;
+  return NextResponse.redirect(new URL("/admin", origin));
 }

@@ -1,316 +1,524 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { PhoneMockup } from "@/components/PhoneMockup";
 import { FloatingStudents } from "@/components/FloatingStudents";
 import { FeatureShowcase } from "@/components/FeatureShowcase";
 import { SchoolCarousel } from "@/components/SchoolCarousel";
 import { StatsCounter } from "@/components/StatsCounter";
 
-export default function HomePage() {
+/* ─── Scroll-reveal hook ─── */
+function useScrollReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          el.classList.add("visible");
+          // Stagger children
+          const children = el.querySelectorAll(".scroll-reveal-child");
+          children.forEach((child, i) => {
+            (child as HTMLElement).style.transitionDelay = `${i * 100}ms`;
+            child.classList.add("visible");
+          });
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return ref;
+}
+
+/* ─── Nav blur on scroll ─── */
+function useNavScrolled() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return scrolled;
+}
+
+/* ─── Mobile nav ─── */
+function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null;
   return (
-    <div className="min-h-screen bg-white text-[#1a1a2e] overflow-hidden">
-      {/* Nav */}
-      <nav className="fixed top-0 w-full z-50 backdrop-blur-2xl bg-white/80 border-b border-gray-100">
+    <div className="fixed inset-0 z-[60] md:hidden">
+      <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" onClick={onClose} />
+      <div className="absolute top-0 right-0 w-72 h-full bg-[#0A0A0A] border-l border-white/10 p-8 space-y-6">
+        <button onClick={onClose} className="text-white/60 text-2xl absolute top-5 right-5">&times;</button>
+        <div className="pt-12 space-y-4">
+          {["Features", "Schools", "Download"].map((item) => (
+            <a key={item} href={`#${item.toLowerCase()}`} onClick={onClose} className="block text-lg font-semibold text-white/80 hover:text-white py-2">
+              {item}
+            </a>
+          ))}
+          <a href="#business" onClick={onClose} className="block text-lg font-semibold text-white/80 hover:text-white py-2">For Business</a>
+          <Link href="/ads" onClick={onClose} className="block mt-4 px-5 py-3 rounded-xl border border-[#6C5CE7]/40 text-[#A29BFE] font-semibold text-center hover:bg-[#6C5CE7]/10 transition">
+            Ad Manager
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  const navScrolled = useNavScrolled();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // Scroll reveal refs
+  const howItWorksRef = useScrollReveal();
+  const featuresRef = useScrollReveal();
+  const privacyRef = useScrollReveal();
+  const schoolsRef = useScrollReveal();
+  const businessRef = useScrollReveal();
+  const downloadRef = useScrollReveal();
+  const floatingRef = useScrollReveal();
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white overflow-hidden">
+      {/* ═══ NAV ═══ */}
+      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 ${navScrolled ? "bg-[#0A0A0A]/80 backdrop-blur-xl border-b border-white/5" : "bg-transparent"}`}>
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C5CE7] to-[#a29bfe] flex items-center justify-center text-sm font-black text-white">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-sm font-black text-white">
               C
             </div>
-            <span className="text-xl font-extrabold tracking-tight">colage</span>
+            <span className="text-xl font-extrabold tracking-tight text-white">colage</span>
           </Link>
           <div className="hidden md:flex items-center gap-8">
-            <Link href="#features" className="text-sm text-gray-400 hover:text-[#1a1a2e] transition duration-300">Features</Link>
-            <Link href="#schools" className="text-sm text-gray-400 hover:text-[#1a1a2e] transition duration-300">Schools</Link>
-            <Link href="#download" className="text-sm text-gray-400 hover:text-[#1a1a2e] transition duration-300">Download</Link>
+            <a href="#features" className="text-sm text-[#A0A0A0] hover:text-white transition duration-300">Features</a>
+            <a href="#schools" className="text-sm text-[#A0A0A0] hover:text-white transition duration-300">Schools</a>
+            <a href="#business" className="text-sm text-[#A0A0A0] hover:text-white transition duration-300">For Business</a>
+            <a href="#download" className="text-sm text-[#A0A0A0] hover:text-white transition duration-300">Download</a>
             <Link
               href="/ads"
-              className="text-sm font-semibold px-5 py-2 rounded-full bg-[#6C5CE7]/5 border border-[#6C5CE7]/15 text-[#6C5CE7] hover:bg-[#6C5CE7]/10 transition duration-300"
+              className="text-sm font-semibold px-5 py-2 rounded-full border border-[#6C5CE7]/40 text-[#A29BFE] hover:bg-[#6C5CE7]/10 transition duration-300"
             >
               Ad Manager
             </Link>
           </div>
+          {/* Hamburger */}
+          <button onClick={() => setMobileNavOpen(true)} className="md:hidden text-white/60 text-2xl">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
         </div>
       </nav>
+      <MobileNav open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
 
-      {/* HERO */}
-      <section className="relative pt-32 pb-32 px-6 min-h-screen flex items-center">
-        {/* Background */}
+      {/* ═══ HERO ═══ */}
+      <section className="relative pt-32 pb-20 px-6 min-h-screen flex items-center">
+        {/* Animated gradient mesh */}
         <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 1px 1px, rgba(108,92,231,0.06) 1px, transparent 0)`,
-            backgroundSize: '40px 40px'
-          }} />
-          {/* Soft glow orbs */}
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#6C5CE7]/8 rounded-full blur-[120px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#00CEC9]/6 rounded-full blur-[100px]" />
-          <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-[#a29bfe]/8 rounded-full blur-[80px]" />
+          <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-[#6C5CE7]/15 blur-[150px] mesh-blob-1" />
+          <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-[#00CEC9]/10 blur-[120px] mesh-blob-2" />
+          <div className="absolute top-1/2 right-1/3 w-[400px] h-[400px] rounded-full bg-[#A29BFE]/10 blur-[100px] mesh-blob-3" />
         </div>
 
         <div className="max-w-7xl mx-auto w-full relative z-10">
-          <div className="flex flex-col lg:flex-row items-center gap-20">
-            <div className="flex-1 space-y-8">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#6C5CE7]/5 border border-[#6C5CE7]/10">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00b894] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00b894]"></span>
-                </span>
-                <span className="text-xs font-medium text-[#5a5a7a]">Live on 3 campuses</span>
-              </div>
-
+          <div className="flex flex-col lg:flex-row items-center gap-16 lg:gap-20">
+            <div className="flex-1 space-y-8 text-center lg:text-left">
               {/* Main headline */}
-              <div>
-                <h1 className="text-6xl lg:text-8xl font-black leading-[0.9] tracking-tight">
-                  <span className="block text-[#1a1a2e]">Be</span>
-                  <span className="block bg-gradient-to-r from-[#6C5CE7] via-[#a29bfe] to-[#00CEC9] bg-clip-text text-transparent">
-                    You.
-                  </span>
-                </h1>
-                <p className="mt-6 text-lg lg:text-xl text-[#9090a8] max-w-md leading-relaxed font-light">
-                  Discover who&apos;s around you. Connect through social links. 
-                  No DMs. No pressure. Just <span className="text-[#5a5a7a] font-medium">real campus life</span>.
-                </p>
-              </div>
+              <h1 className="text-7xl md:text-8xl lg:text-9xl font-black leading-[0.85] tracking-tight">
+                <span className="block text-white">Be</span>
+                <span className="block gradient-text">You.</span>
+              </h1>
+              <p className="text-lg lg:text-xl text-[#A0A0A0] max-w-md leading-relaxed font-light mx-auto lg:mx-0">
+                Discover who&apos;s around you on campus. Connect through social links. No DMs. No pressure.
+              </p>
 
               {/* CTA */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2">
                 <a
                   href="#download"
-                  className="group inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#6C5CE7] to-[#a29bfe] text-white font-bold text-base hover:shadow-lg hover:shadow-[#6C5CE7]/20 transition-all duration-300 hover:-translate-y-0.5"
+                  className="glow-button inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white font-bold text-base"
                 >
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
                   </svg>
-                  Download for iOS
-                  <span className="text-white/60 group-hover:translate-x-1 transition-transform">→</span>
+                  Download for Free
                 </a>
                 <a
-                  href="#features"
-                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl border border-gray-200 text-[#5a5a7a] font-semibold hover:bg-gray-50 hover:text-[#1a1a2e] transition-all duration-300"
+                  href="#how-it-works"
+                  className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl border border-white/10 text-[#A0A0A0] font-semibold hover:bg-white/5 hover:text-white transition-all duration-300"
                 >
-                  See how it works
+                  Learn more ↓
                 </a>
               </div>
 
-              {/* Social proof */}
-              <div className="flex items-center gap-6 pt-4">
-                <div className="flex -space-x-3">
-                  {["🧑‍🎓", "👩‍🎓", "🧑‍💻", "👨‍🎨", "👩‍🔬"].map((emoji, i) => (
-                    <div
-                      key={i}
-                      className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f3f2ff] to-[#ebe9ff] border-2 border-white flex items-center justify-center text-sm shadow-sm"
-                    >
-                      {emoji}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-[#1a1a2e]">1,982 students</div>
-                  <div className="text-xs text-[#9090a8]">discovering their campus</div>
-                </div>
+              {/* Animated dots hint */}
+              <div className="flex items-center gap-3 justify-center lg:justify-start pt-2">
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="animate-pulse-dot" style={{ animationDelay: `${i * 0.4}s` }}>
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: i === 2 ? "#00E676" : "#FFCB05" }} />
+                  </div>
+                ))}
+                <span className="text-xs text-[#666] ml-1">students appearing nearby...</span>
               </div>
             </div>
 
-            {/* Phone */}
-            <div className="flex-1 flex justify-center">
-              <PhoneMockup />
+            {/* Phone mockups */}
+            <div className="flex-1 flex justify-center relative">
+              <div className="relative">
+                {/* Second phone behind (tilted) */}
+                <div className="absolute -left-16 top-8 opacity-50 scale-[0.85] hidden lg:block" style={{ transform: "rotate(-8deg) scale(0.85)" }}>
+                  <PhoneMockup />
+                </div>
+                {/* Main phone */}
+                <PhoneMockup />
+              </div>
             </div>
           </div>
         </div>
 
         {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-          <div className="w-5 h-8 rounded-full border-2 border-[#6C5CE7]/20 flex justify-center pt-1.5">
-            <div className="w-1 h-2 rounded-full bg-[#6C5CE7]/30" />
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce-down">
+          <svg className="w-5 h-5 text-[#6C5CE7]/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
+      </section>
+
+      {/* ═══ SOCIAL PROOF TICKER ═══ */}
+      <div className="relative py-4 overflow-hidden border-y border-white/5">
+        <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-sm" />
+        <div className="relative flex animate-marquee whitespace-nowrap">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex items-center gap-8 px-8 text-sm text-[#A0A0A0] shrink-0">
+              <span>🟢 847 students online</span>
+              <span className="text-[#333]">·</span>
+              <span>🎓 3 campuses live</span>
+              <span className="text-[#333]">·</span>
+              <span>📍 Ann Arbor</span>
+              <span className="text-[#333]">·</span>
+              <span>📍 Cambridge</span>
+              <span className="text-[#333]">·</span>
+              <span>📍 Stanford</span>
+              <span className="text-[#333]">·</span>
+              <span>💬 No DMs, just vibes</span>
+              <span className="text-[#333]">·</span>
+              <span>🔒 .edu verified only</span>
+              <span className="text-[#333]">·</span>
+              <span>📱 Map · List · AR</span>
+              <span className="text-[#333]">·</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ═══ HOW IT WORKS ═══ */}
+      <section id="how-it-works" className="py-28 px-6 relative">
+        <div className="max-w-4xl mx-auto relative z-10" ref={howItWorksRef}>
+          <div className="text-center mb-16 scroll-reveal">
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              How it <span className="gradient-text">works</span>
+            </h2>
+            <p className="text-lg text-[#A0A0A0] max-w-xl mx-auto">Three steps to discovering your campus.</p>
+          </div>
+
+          <div className="relative">
+            {/* Gradient connecting line */}
+            <div className="absolute left-8 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 bg-gradient-to-b from-[#6C5CE7] via-[#A29BFE] to-[#00CEC9] hidden md:block" />
+
+            <div className="space-y-16">
+              {[
+                { num: "01", title: "Open the app", desc: "Sign up with your .edu email. We verify you're a real student — no fakes, no catfish.", icon: "📱" },
+                { num: "02", title: "See who's around", desc: "Browse the live map, proximity list, or point your camera for AR discovery. Every dot is verified.", icon: "🗺️" },
+                { num: "03", title: "Connect on their socials", desc: "Tap a profile, find their Instagram or Snapchat, and reach out on your own terms. No awkward DMs.", icon: "🔗" },
+              ].map((step, i) => (
+                <div key={step.num} className={`scroll-reveal-child scroll-reveal flex flex-col md:flex-row items-center gap-8 ${i % 2 === 1 ? "md:flex-row-reverse" : ""}`}>
+                  {/* Number badge */}
+                  <div className="flex-1 flex justify-center md:justify-end">
+                    <div className="glass-card p-6 md:p-8 max-w-sm w-full hover:border-[#6C5CE7]/30 transition-colors duration-300">
+                      <div className="text-4xl mb-4">{step.icon}</div>
+                      <h3 className="text-xl font-bold text-white mb-2">{step.title}</h3>
+                      <p className="text-sm text-[#A0A0A0] leading-relaxed">{step.desc}</p>
+                    </div>
+                  </div>
+                  {/* Step number */}
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-lg font-black text-white shadow-lg shadow-[#6C5CE7]/30 shrink-0 z-10">
+                    {step.num}
+                  </div>
+                  {/* Spacer */}
+                  <div className="flex-1 hidden md:block" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FLOATING STUDENTS SECTION */}
-      <section className="relative py-32 px-6 bg-[#f8f7ff]">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-black mb-4 text-[#1a1a2e]">
-              Your campus is <span className="text-[#6C5CE7]">alive</span>
+      {/* ═══ FLOATING STUDENTS ═══ */}
+      <section className="py-28 px-6 relative">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#6C5CE7]/5 rounded-full blur-[200px]" />
+        <div className="max-w-7xl mx-auto relative z-10" ref={floatingRef}>
+          <div className="text-center mb-16 scroll-reveal">
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              Your campus is <span className="gradient-text">alive</span>
             </h2>
-            <p className="text-lg text-[#9090a8] max-w-xl mx-auto">
-              Every dot is a real, verified student. See them on the map, in a list, or through your camera in AR.
+            <p className="text-lg text-[#A0A0A0] max-w-xl mx-auto">
+              Every dot is a real, verified student. Watch them appear around you in real-time.
             </p>
           </div>
           <FloatingStudents />
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section id="features" className="py-32 px-6 relative bg-white">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center mb-20">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6C5CE7]/5 border border-[#6C5CE7]/10 mb-6">
-              <span className="text-xs font-medium text-[#5a5a7a]">Three ways to discover</span>
+      {/* ═══ DISCOVERY MODES ═══ */}
+      <section id="features" className="py-28 px-6 relative">
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-[#0A0A0A] via-[#111] to-[#0A0A0A]" />
+        <div className="max-w-7xl mx-auto relative z-10" ref={featuresRef}>
+          <div className="text-center mb-16 scroll-reveal">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 mb-6">
+              <span className="text-xs font-medium text-[#A0A0A0]">Three ways to discover</span>
             </div>
-            <h2 className="text-4xl lg:text-5xl font-black text-[#1a1a2e]">
-              Map. List. <span className="bg-gradient-to-r from-[#6C5CE7] to-[#00CEC9] bg-clip-text text-transparent">AR.</span>
+            <h2 className="text-4xl lg:text-5xl font-black">
+              Map. List. <span className="gradient-text">AR.</span>
             </h2>
           </div>
           <FeatureShowcase />
         </div>
       </section>
 
-      {/* PRIVACY/VIBE SECTION */}
-      <section className="py-32 px-6 relative overflow-hidden bg-[#f8f7ff]">
-        {/* Background accent */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[#6C5CE7]/5 rounded-full blur-[150px]" />
-        
-        <div className="max-w-4xl mx-auto relative z-10">
-          <div className="grid md:grid-cols-2 gap-16 items-center">
-            <div className="space-y-8">
-              <h2 className="text-4xl font-black leading-tight text-[#1a1a2e]">
-                Discovery only.
-                <br />
-                <span className="text-[#9090a8]">No creepy DMs.</span>
-              </h2>
-              <p className="text-[#5a5a7a] leading-relaxed">
-                Colage is built around a simple idea: you should be able to discover people near you 
-                without the pressure of in-app messaging. See someone interesting? Tap their profile, 
-                find their Instagram or TikTok, and connect on your terms.
-              </p>
-              <div className="space-y-4">
-                {[
-                  { icon: "🔒", text: "Verified .edu email required" },
-                  { icon: "👻", text: "Go invisible anytime with one tap" },
-                  { icon: "📍", text: "Location never stored permanently" },
-                  { icon: "🔗", text: "Connect through social links, not in-app chat" },
-                ].map((item) => (
-                  <div key={item.text} className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-gray-100 shadow-sm flex items-center justify-center text-lg">
-                      {item.icon}
-                    </div>
-                    <span className="text-sm text-[#5a5a7a]">{item.text}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+      {/* ═══ PRIVACY & TRUST ═══ */}
+      <section className="py-28 px-6 relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#6C5CE7]/5 rounded-full blur-[150px]" />
+        <div className="max-w-5xl mx-auto relative z-10" ref={privacyRef}>
+          <div className="text-center mb-16 scroll-reveal">
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              No DMs. <span className="gradient-text">No Pressure.</span>
+            </h2>
+            <p className="text-lg text-[#A0A0A0] max-w-xl mx-auto">
+              Built around a simple idea: discover people near you without the pressure of in-app messaging.
+            </p>
+          </div>
 
-            {/* Visual */}
-            <div className="relative">
-              <div className="aspect-square rounded-3xl bg-white border border-gray-100 shadow-sm p-8 flex items-center justify-center">
-                <div className="text-center space-y-6">
-                  <div className="text-8xl">🛡️</div>
-                  <div>
-                    <div className="text-2xl font-black text-[#1a1a2e]">Your Privacy</div>
-                    <div className="text-sm text-[#9090a8] mt-1">is not negotiable</div>
-                  </div>
-                  <div className="flex justify-center gap-3">
-                    {["end-to-end", "no-tracking", "your-data"].map((tag) => (
-                      <span key={tag} className="px-3 py-1 rounded-full bg-[#f3f2ff] text-[10px] font-medium text-[#6C5CE7] border border-[#6C5CE7]/10">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+          <div className="grid md:grid-cols-3 gap-6 scroll-reveal">
+            {[
+              {
+                icon: "🔒",
+                title: "Verified Students Only",
+                desc: "Every user must verify with a .edu email. No fakes, no catfish — just real students.",
+              },
+              {
+                icon: "💬",
+                title: "No In-App Messaging",
+                desc: "Find someone's Instagram or Snapchat and connect on your terms. No awkward in-app DMs.",
+              },
+              {
+                icon: "👁️",
+                title: "You're in Control",
+                desc: "Go invisible with one tap. Choose who sees you. Your location is never stored permanently.",
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className="scroll-reveal-child scroll-reveal glass-card p-8 text-center hover:border-[#6C5CE7]/30 transition-all duration-300 group"
+              >
+                <div className="text-5xl mb-4">{card.icon}</div>
+                <h3 className="text-lg font-bold text-white mb-2">{card.title}</h3>
+                <p className="text-sm text-[#A0A0A0] leading-relaxed">{card.desc}</p>
               </div>
-              {/* Floating badges */}
-              <div className="absolute -top-4 -right-4 px-3 py-1.5 rounded-full bg-[#00b894]/10 border border-[#00b894]/20 text-xs font-semibold text-[#00b894] shadow-sm">
-                ✓ .edu verified
-              </div>
-              <div className="absolute -bottom-4 -left-4 px-3 py-1.5 rounded-full bg-[#6C5CE7]/10 border border-[#6C5CE7]/20 text-xs font-semibold text-[#6C5CE7] shadow-sm">
-                ✓ No permanent location storage
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* STATS */}
-      <section className="py-24 px-6 relative bg-white">
+      {/* ═══ STATS ═══ */}
+      <section className="py-20 px-6 relative">
         <div className="max-w-5xl mx-auto relative z-10">
           <StatsCounter />
         </div>
       </section>
 
-      {/* SCHOOLS */}
-      <section id="schools" className="py-32 px-6 relative bg-[#f8f7ff]">
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl lg:text-5xl font-black mb-4 text-[#1a1a2e]">
-              Live at <span className="text-[#6C5CE7]">your school</span>
+      {/* ═══ CAMPUS COLORS ═══ */}
+      <section id="schools" className="py-28 px-6 relative">
+        <div className="max-w-7xl mx-auto relative z-10" ref={schoolsRef}>
+          <div className="text-center mb-16 scroll-reveal">
+            <h2 className="text-4xl lg:text-5xl font-black mb-4">
+              Every school gets its own <span className="gradient-text">vibe</span>
             </h2>
-            <p className="text-[#9090a8] max-w-lg mx-auto">
-              Each campus gets its own colors, vibe, and community. Yours not here? Be the first.
+            <p className="text-lg text-[#A0A0A0] max-w-lg mx-auto">
+              Campus colors, campus pride. Each school&apos;s map lights up in their signature palette.
             </p>
           </div>
           <SchoolCarousel />
         </div>
       </section>
 
-      {/* DOWNLOAD CTA */}
-      <section id="download" className="py-32 px-6 relative overflow-hidden bg-white">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-[#6C5CE7]/8 to-transparent rounded-full blur-[100px]" />
+      {/* ═══ FOR BUSINESSES ═══ */}
+      <section id="business" className="py-28 px-6 relative">
+        <div className="max-w-5xl mx-auto relative z-10" ref={businessRef}>
+          <div className="scroll-reveal">
+            <div className="relative rounded-3xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(108,92,231,0.1), rgba(0,206,201,0.05))" }}>
+              {/* Gradient border effect */}
+              <div className="absolute inset-0 rounded-3xl border border-transparent" style={{
+                background: "linear-gradient(#0A0A0A, #0A0A0A) padding-box, linear-gradient(135deg, #6C5CE7, #00CEC9) border-box",
+                borderWidth: "1px",
+                borderStyle: "solid",
+                borderColor: "transparent",
+                borderRadius: "1.5rem",
+              }} />
 
-        <div className="max-w-3xl mx-auto relative z-10 text-center">
-          <h2 className="text-5xl lg:text-7xl font-black mb-6 leading-tight text-[#1a1a2e]">
-            Ready to
-            <br />
-            <span className="bg-gradient-to-r from-[#6C5CE7] via-[#a29bfe] to-[#00CEC9] bg-clip-text text-transparent">Be You?</span>
-          </h2>
-          <p className="text-lg text-[#9090a8] mb-10 max-w-md mx-auto">
-            Download Colage and discover your campus like never before.
-          </p>
+              <div className="relative p-10 md:p-16">
+                <div className="flex flex-col md:flex-row items-center gap-10">
+                  <div className="flex-1 space-y-6">
+                    <h2 className="text-3xl lg:text-4xl font-black">
+                      Reach students <span className="gradient-text">where they are</span>
+                    </h2>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-4 mb-12">
-            <a
-              href="#"
-              className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-[#1a1a2e] text-white font-bold text-base hover:bg-[#2a2a4e] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#1a1a2e]/15"
-            >
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-              </svg>
-              Download for iOS
-            </a>
-            <a
-              href="#"
-              className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl border border-gray-200 text-[#5a5a7a] font-bold text-base hover:bg-gray-50 hover:text-[#1a1a2e] transition-all duration-300 hover:-translate-y-0.5"
-            >
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 20.5v-17c0-.59.34-1.11.84-1.35L13.69 12l-9.85 9.85c-.5-.24-.84-.76-.84-1.35zm13.81-5.38L6.05 21.34l8.49-8.49 2.27 2.27zm.91-.91L19.3 12 17.72 10.79l-2.27 2.27 2.27 2.15zM6.05 2.66l10.76 6.22-2.27 2.27-8.49-8.49z"/>
-              </svg>
-              Google Play (Soon)
-            </a>
-          </div>
+                    {/* Ad banner mockup */}
+                    <div className="max-w-sm">
+                      <div className="h-14 rounded-2xl bg-[#1A1A1A]/90 backdrop-blur-xl border border-white/10 flex items-center px-3 gap-3 relative overflow-hidden">
+                        <div className="absolute right-2 text-4xl opacity-5">☕</div>
+                        <div className="w-10 h-10 rounded-xl bg-[#6C5CE7]/20 flex items-center justify-center text-lg z-10">☕</div>
+                        <div className="flex-1 z-10">
+                          <div className="text-[11px] font-bold text-white">Blue Brew Coffee</div>
+                          <div className="text-[9px] text-[#00CEC9] font-medium">15% off — Show this ad</div>
+                        </div>
+                        <div className="text-[9px] text-white/30 z-10">0.2 mi</div>
+                      </div>
+                    </div>
 
-          <p className="text-xs text-[#9090a8]">Requires a valid .edu email address</p>
-        </div>
-      </section>
+                    <div className="flex flex-wrap gap-4 text-sm text-[#A0A0A0]">
+                      <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10">From $1/day</span>
+                      <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10">No contracts</span>
+                      <span className="px-3 py-1.5 rounded-full bg-white/5 border border-white/10">50,000+ impressions</span>
+                    </div>
 
-      {/* BUSINESS CTA */}
-      <section className="py-20 px-6 border-t border-gray-100 bg-[#f8f7ff]">
-        <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-          <div>
-            <h3 className="text-2xl font-bold mb-2 text-[#1a1a2e]">Own a business near campus?</h3>
-            <p className="text-[#9090a8]">Reach verified students within walking distance. Set your own daily budget.</p>
-          </div>
-          <Link
-            href="/ads"
-            className="shrink-0 px-8 py-3 rounded-xl bg-[#6C5CE7] text-white font-semibold hover:bg-[#5b4bd6] transition duration-300"
-          >
-            Open Ad Manager →
-          </Link>
-        </div>
-      </section>
+                    <Link
+                      href="/ads"
+                      className="inline-flex items-center gap-2 px-8 py-3 rounded-xl bg-gradient-to-r from-[#6C5CE7] to-[#A29BFE] text-white font-bold hover:shadow-lg hover:shadow-[#6C5CE7]/20 transition-all duration-300"
+                    >
+                      Create an Ad →
+                    </Link>
+                  </div>
 
-      {/* Footer */}
-      <footer className="py-12 px-6 border-t border-gray-100 bg-white">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-3">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#6C5CE7] to-[#a29bfe] flex items-center justify-center text-[10px] font-black text-white">
-              C
+                  <div className="flex-1 text-center">
+                    <div className="text-8xl mb-4">📣</div>
+                    <p className="text-sm text-[#666]">Your ad appears directly in the student map — right where they&apos;re looking.</p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <span className="text-sm text-[#9090a8]">© 2026 Colage. Be You.</span>
           </div>
-          <div className="flex gap-8 text-sm text-[#9090a8]">
-            <Link href="#" className="hover:text-[#6C5CE7] transition">Privacy</Link>
-            <Link href="#" className="hover:text-[#6C5CE7] transition">Terms</Link>
-            <Link href="/ads" className="hover:text-[#6C5CE7] transition">Advertise</Link>
-            <Link href="#" className="hover:text-[#6C5CE7] transition">Contact</Link>
+        </div>
+      </section>
+
+      {/* ═══ DOWNLOAD CTA ═══ */}
+      <section id="download" className="py-28 px-6 relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-gradient-to-b from-[#6C5CE7]/10 to-transparent rounded-full blur-[120px]" />
+
+        <div className="max-w-3xl mx-auto relative z-10 text-center" ref={downloadRef}>
+          <div className="scroll-reveal">
+            <h2 className="text-5xl lg:text-7xl font-black mb-6 leading-tight">
+              Ready to
+              <br />
+              <span className="gradient-text">be you?</span>
+            </h2>
+            <p className="text-lg text-[#A0A0A0] mb-10 max-w-md mx-auto">
+              Download Colage and discover your campus like never before.
+            </p>
+
+            <div className="flex flex-col sm:flex-row justify-center gap-4 mb-8">
+              <a
+                href="#"
+                className="glow-button inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-white text-black font-bold text-base hover:bg-gray-100 transition-all duration-300"
+              >
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+                </svg>
+                Download for iOS
+              </a>
+              <a
+                href="#"
+                className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-2xl border border-white/10 text-[#A0A0A0] font-bold text-base hover:bg-white/5 hover:text-white transition-all duration-300"
+              >
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M3 20.5v-17c0-.59.34-1.11.84-1.35L13.69 12l-9.85 9.85c-.5-.24-.84-.76-.84-1.35zm13.81-5.38L6.05 21.34l8.49-8.49 2.27 2.27zm.91-.91L19.3 12 17.72 10.79l-2.27 2.27 2.27 2.15zM6.05 2.66l10.76 6.22-2.27 2.27-8.49-8.49z" />
+                </svg>
+                Google Play (Soon)
+              </a>
+            </div>
+
+            <p className="text-sm text-[#666]">Coming to more campuses soon</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══ FOOTER ═══ */}
+      <footer className="py-16 px-6 border-t border-white/5 bg-[#0A0A0A]">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-10 mb-12">
+            {/* Logo */}
+            <div className="col-span-2 md:col-span-1">
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C5CE7] to-[#A29BFE] flex items-center justify-center text-sm font-black text-white">
+                  C
+                </div>
+                <span className="text-lg font-extrabold text-white">colage</span>
+              </div>
+              <p className="text-sm text-[#666]">Be You.</p>
+            </div>
+
+            {/* Product */}
+            <div>
+              <h4 className="text-sm font-semibold text-white mb-4">Product</h4>
+              <div className="space-y-2">
+                <a href="#features" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Features</a>
+                <a href="#schools" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Schools</a>
+                <a href="#download" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Download</a>
+              </div>
+            </div>
+
+            {/* Business */}
+            <div>
+              <h4 className="text-sm font-semibold text-white mb-4">Business</h4>
+              <div className="space-y-2">
+                <Link href="/ads" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Ad Manager</Link>
+                <a href="#business" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Pricing</a>
+              </div>
+            </div>
+
+            {/* Legal */}
+            <div>
+              <h4 className="text-sm font-semibold text-white mb-4">Legal</h4>
+              <div className="space-y-2">
+                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Privacy</a>
+                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Terms</a>
+              </div>
+            </div>
+
+            {/* Company */}
+            <div>
+              <h4 className="text-sm font-semibold text-white mb-4">Company</h4>
+              <div className="space-y-2">
+                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">About</a>
+                <a href="#" className="block text-sm text-[#666] hover:text-[#A29BFE] transition">Contact</a>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom */}
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
+            <span className="text-sm text-[#666]">&copy; 2026 Colage Club</span>
+            <span className="text-xs text-[#444]">Made with 💜 for college students</span>
           </div>
         </div>
       </footer>
